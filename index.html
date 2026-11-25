@@ -2478,7 +2478,8 @@ const TOPIC_NAMES = {
   'agamas': 'Canonical Āgamas & Tantra Śāstras',
   'vedanta_darshanas': 'Advaita vs. Viśiṣṭādvaita & the Vedānta Darśanas',
   'shadripus_gunas': 'Kāma, Krodha, the Ariṣaḍvarga & the Three Guṇas',
-  'chakras_subtle_body': 'The 7 Chakras, Kuṇḍalinī & the Subtle Body (Sūkṣma Śarīra)'
+  'chakras_subtle_body': 'The 7 Chakras, Kuṇḍalinī & the Subtle Body (Sūkṣma Śarīra)',
+  'aruna_prashna': 'Aruṇa Praśna (Taittirīya Āraṇyaka Prapāṭhaka 1)'
 };
 
 const TOPIC_KEYWORDS = {
@@ -2497,7 +2498,8 @@ const TOPIC_KEYWORDS = {
   'agamas': ['agama', 'agamas', 'aagama', 'tantra', 'tantras', 'samhita', 'pancharatra', 'pancaratra', 'ahirbudhnya', 'kamika', 'shaiva agama', 'vaishnava agama', 'temple', 'pratishtha', 'archana', 'kriya', 'charya', 'shilpa', 'vastu', 'kularnava', 'mahanirvana', 'jayakhya', 'raurava', 'ajita', 'karana', 'lakshmi tantra'],
   'vedanta_darshanas': ['advaita', 'vishishtadvaita', 'visistadvaita', 'dvaita', 'shankaracharya', 'shankara', 'ramanuja', 'ramanujacharya', 'madhva', 'madhvacharya', 'darshana', 'darshanas', 'bhedabheda', 'mayavada', 'shuddhadvaita', 'nirguna', 'saguna', 'non-dualism', 'qualified non-dualism', 'dualism', 'difference between advaita'],
   'shadripus_gunas': ['kama', 'krodha', 'lobha', 'moha', 'mada', 'matsarya', 'arishadvarga', 'shadripu', 'six enemies', 'guna', 'gunas', 'sattva', 'sattvik', 'satvik', 'rajas', 'rajasik', 'tamas', 'tamasik', 'desire', 'anger', 'lust', 'passion', 'inner enemies', 'greed', 'wrath'],
-  'chakras_subtle_body': ['chakra', 'chakras', '7 chakras', 'seven chakras', 'kundalini', 'sushumna', 'ida', 'pingala', 'muladhara', 'svadhisthana', 'manipura', 'anahata', 'vishuddha', 'ajna', 'sahasrara', 'subtle body', 'suttle body', 'sukshma sharira', 'sharira traya', 'three bodies', 'pancha kosha', 'kosha', 'nadi', 'nadis', 'prana']
+  'chakras_subtle_body': ['chakra', 'chakras', '7 chakras', 'seven chakras', 'kundalini', 'sushumna', 'ida', 'pingala', 'muladhara', 'svadhisthana', 'manipura', 'anahata', 'vishuddha', 'ajna', 'sahasrara', 'subtle body', 'suttle body', 'sukshma sharira', 'sharira traya', 'three bodies', 'pancha kosha', 'kosha', 'nadi', 'nadis', 'prana'],
+  'aruna_prashna': ['aruna prashna', 'aruna prasna', 'arunaprashna', 'arunaprasna', 'taittiriya aranyaka', 'surya namaskara prashna', 'surya namaskar', 'aruna ketuka']
 };
 
 function detectExplicitTopic(q) {
@@ -2527,6 +2529,7 @@ function detectExplicitTopic(q) {
   if (TOPIC_KEYWORDS['agamas'].some(kw => q.includes(kw))) return 'agamas';
   if (TOPIC_KEYWORDS['shadripus_gunas'].some(kw => q.includes(kw))) return 'shadripus_gunas';
   if (TOPIC_KEYWORDS['chakras_subtle_body'].some(kw => q.includes(kw))) return 'chakras_subtle_body';
+  if (TOPIC_KEYWORDS['aruna_prashna'].some(kw => q.includes(kw))) return 'aruna_prashna';
   return null;
 }
 
@@ -3358,6 +3361,41 @@ Across the **Yoga Upaniṣads** (*Yoga-kuṇḍalinī, Yoga-cūḍāmaṇi, Dhy�
     return { text: answer, cards: chakraMatches.slice(0, 5) };
   }
 
+  // M3. ARUNA PRASHNA (TAITTIRIYA ARANYAKA PRAPATHAKA 1)
+  if (topic === 'aruna_prashna') {
+    const arunaMatches = ALL_ITEMS.filter(x => {
+      const p = (x.title + ' ' + x.rel).toLowerCase();
+      return p.includes('taittiriya') && (p.includes('aranyaka') || p.includes('samhita') || p.includes('brahmana'));
+    }).map(x => x.rel.includes('taittirIyaAraNyaka.pdf') ? { ...x, page_start: 3 } : x);
+
+    let answer = transitionNote + `
+### ☀️ Aruṇa Praśna (*Taittirīya Āraṇyaka, Prapāṭhaka 1*)
+
+**Aruṇa Praśna** (also revered as the **Sūrya Namaskāra Praśna** or *Aruṇa-ketuka*) is the **1st Prapāṭhaka (32 Anuvākas)** of the **Taittirīya Āraṇyaka** in the Kṛṣṇa Yajurveda. It is present in your archive inside **Taittirīya Āraṇyaka** (02_Vedas, starting at **Page 3** with full Vedic *svara* accents).
+
+---
+
+#### 1. Opening Śānti Mantra (*Anuvāka 1*)
+> **भ॒द्रं कर्णे॑भिः श‍ृणु॒याम॑ देवाः । भ॒द्रं प॑श्येमा॒क्षभि॒र्यज॑त्राः ।**  
+> **स्थि॒रैरङ्गै᳚स्तुष्टु॒वाꣳस॑स्त॒नूभिः॑ । व्यशे॑म दे॒वहि॑तं॒ यदायुः॑ ॥**  
+> *"O Gods, may we hear with our ears what is auspicious; may we see with our eyes what is auspicious. With steady limbs and bodies, offering praise, may we attain the full lifespan allotted by the Divine."*
+
+---
+
+#### 2. Core Philosophical & Ritual Themes
+- **The Four *Pramāṇas* (Means of Valid Knowledge, *Anuvāka 2*):** Declares **Smṛti** (scriptural tradition), **Pratyakṣa** (direct perception), **Aitihya** (authoritative testimony), and **Anumāna** (inference) as the four pillars by which reality is known.
+- **Vedic Cosmology (*Āpo vā idam āsan*, *Anuvāka 23*):** Describes the primordial cosmic waters (*Āpaḥ*), *Prajāpati*, and the emergence of the seven *Sūryas* (Kaśyapa, Āroga, Bhrāja, Paṭara, Pataṅga, Svarṇara, Jyotiṣīmān) and cosmic seasons (*Ṛtus*).
+- **Sūrya Namaskāra (*132 Namaskāras*):** Traditional *Sūrya Namaskāra* recitations pair physical prostrations with the *Pañcāśat* / *Anuvāka* mantras of Aruṇa Praśna—honoring the Sun both as the outer source of life (*Prāṇa*) and the inner Self (*Āditya-Puruṣa*).
+
+---
+
+#### 3. Darśana Council Synthesis
+- **Karma-Kāṇḍa / Mīmāṁsā:** Preserves Aruṇa Praśna as the Vedic *Aruṇa-ketuka* fire-altar (*Chayana*) and *Sūrya Namaskāra* liturgy.
+- **Advaita & Upāsanā (*Śaṅkara / Sāyaṇa*):** Treats the external *Āditya* praised in Aruṇa Praśna as a meditative symbol (*Pratīka*) for the non-dual *Brahman* shining as inner Awareness (*"Yo 'sāv āditye puruṣaḥ so 'sāv aham"*).
+    `;
+    return { text: answer, cards: arunaMatches.slice(0, 4) };
+  }
+
   // N. DYNAMIC ARCHIVE RETRIEVAL FOR UNRECOGNIZED TOPICS
   const dynamicMatches = getOptimizedContextMatches(query, 6);
   let answer = `
@@ -3412,6 +3450,9 @@ function getOptimizedContextMatches(query, maxContext) {
     'upanishad': ['upanisad', 'upanishads'],
     'advaita': ['vivekachudamani', 'ashtavakra', 'upanishad'],
     'vishishtadvaita': ['ramanuja', 'pancharatra', 'gita'],
+    'aruna': ['taittiriya', 'aranyaka'],
+    'prashna': ['taittiriya', 'aranyaka', 'upanishad'],
+    'prasna': ['taittiriya', 'aranyaka', 'upanishad'],
     'ramayana': ['valmiki', 'rama']
   };
 

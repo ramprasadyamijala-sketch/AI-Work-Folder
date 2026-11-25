@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sanatana-archive-v6';
+const CACHE_NAME = 'sanatana-archive-v7';
 const STATIC_ASSETS = [
   './',
   './index.html',
