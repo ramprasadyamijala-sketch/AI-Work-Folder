@@ -1977,6 +1977,13 @@ function escapeHtml(text) {
    AI COPILOT LOGIC & SMART SCRIPTURAL SEARCH ENGINE
    ======================================================== */
 
+const DEFAULT_CLOUD_RAG_URL = "https://sanatana-rag-146971863902.us-central1.run.app";
+let savedRagUrl = localStorage.getItem('copilot_rag_url');
+if (!savedRagUrl || !savedRagUrl.trim() || savedRagUrl.includes('localhost:8000')) {
+  savedRagUrl = DEFAULT_CLOUD_RAG_URL;
+  localStorage.setItem('copilot_rag_url', DEFAULT_CLOUD_RAG_URL);
+}
+
 let copilotHistory = [];
 let copilotConfig = {
   provider: localStorage.getItem('copilot_provider') || 'offline',
@@ -1985,7 +1992,7 @@ let copilotConfig = {
   routingMode: localStorage.getItem('copilot_routing_mode') || 'auto',
   darshanaCouncil: localStorage.getItem('copilot_darshana_council') !== 'false',
   ollamaModel: localStorage.getItem('copilot_ollama_model') || 'qwen2.5:14b',
-  ragUrl: localStorage.getItem('copilot_rag_url') || 'http://localhost:8000'
+  ragUrl: savedRagUrl
 };
 
 function initCopilot() {
@@ -2308,9 +2315,39 @@ function sendCopilotMessage() {
   setTimeout(async () => {
     try {
       if (copilotConfig.provider === 'offline' || (!copilotConfig.apiKey && copilotConfig.provider === 'gemini')) {
-        const response = generateOfflineResponse(text);
-        removeTypingIndicator();
-        addCopilotMessage('assistant', response.text, response.cards, true, copilotConfig.darshanaCouncil ? 'council' : 'offline');
+        const ragBase = (copilotConfig.ragUrl || '').trim().replace(/\/+$/, '');
+        let usedCloudRag = false;
+        if (ragBase) {
+          try {
+            const ragResp = await fetch(`${ragBase}/ask`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ query: text, top_k: 6, provider: 'gemini', model: 'gemini-2.5-flash' })
+            });
+            if (ragResp.ok) {
+              const ragData = await ragResp.json();
+              if (ragData && ragData.answer) {
+                const cards = (ragData.citations || []).map(c => ({
+                  title: `${c.title}${c.section ? ' — ' + c.section : ''}`,
+                  rel: c.rel,
+                  page_start: c.page_start,
+                  size_fmt: `p.${c.page_start}`,
+                  lang: 'Cloud RAG'
+                }));
+                removeTypingIndicator();
+                addCopilotMessage('assistant', ragData.answer, cards, true, copilotConfig.darshanaCouncil ? 'council-flash' : 'flash');
+                usedCloudRag = true;
+              }
+            }
+          } catch (e) {
+            console.warn('Cloud RAG /ask unavailable, falling back to offline engine:', e);
+          }
+        }
+        if (!usedCloudRag) {
+          const response = generateOfflineResponse(text);
+          removeTypingIndicator();
+          addCopilotMessage('assistant', response.text, response.cards, true, copilotConfig.darshanaCouncil ? 'council' : 'offline');
+        }
       } else if (copilotConfig.provider === 'gemini') {
         // Resolve Target Routing Tier
         let targetTier = 'flash';
@@ -3504,7 +3541,7 @@ async function fetchHybridRagContext(query, topK = 6) {
   if (!ragBase) return null;
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1800);
+    const timer = setTimeout(() => controller.abort(), 4500);
     const res = await fetch(`${ragBase}/retrieve`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
